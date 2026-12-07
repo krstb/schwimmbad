@@ -69,16 +69,17 @@
                     <select id="thermeSelect" class="w-full h-10 pl-3 pr-8 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-shadow appearance-none cursor-pointer">
                         <option value="badWoerishofen" selected>Therme Bad Wörishofen</option>
                         <option value="kristalltherme">Kristall-Therme Schwangau</option>
-                        <option value="titania">Titania Neusäß</option>
+                        <option value="titania">Titania Neusäß (ab März)</option>
                         <option value="bobingen">Saunapark Bobingen</option>
                         <option value="mywellnes">MyWellnes Augsburg</option>
                         <option value="donautherme">Donautherme Ingolstadt</option>
                         <option value="erding">Therme Erding</option> 
                         <option value="stadtbergen">Hallenbad Stadtbergen</option>
-                        <option value="vabali">Vabali München</option>
-                        <option value="v1">Vorlage 1</option> 
-                        <option value="v2">Vorlage 2</option> 
-                        <option value="v3">Vorlage 3</option>              </select>
+                        <option value="vabali">Therme Vabali Olching (ab August)</option>
+                        <option value="v1">-</option> 
+                        <option value="v2">-</option> 
+                        <option value="v3">-</option>  
+                    </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                     </div>
@@ -205,12 +206,10 @@
             const infoModal = document.getElementById('infoModal');
             const closeModalButton = document.getElementById('closeModal');
             const modalTitle = document.getElementById('modalTitle');
-            const modalContent = document.getElementById('modalContent');
-            
+            const modalContent = document.getElementById('modalContent');           
             const autoTimeBtn = document.getElementById('autoTimeBtn');
             const autoTimeDot = document.getElementById('autoTimeDot');
             const autoTimeText = document.getElementById('autoTimeText');
-
             const thermeData = {
                 badWoerishofen: {
                     permanentlyClosed: false,
@@ -333,16 +332,15 @@
                         'Dienstag': { start: '10:00', end: '23:00' },
                         'Mittwoch': { start: '10:00', end: '23:00' },
                         'Donnerstag': { start: '10:00', end: '23:00' },
-                        'Freitag': {  start: '10:00', end:  '23:00' },
-                        'Samstag': {  start: '09:00', end: '24:00' }
+                        'Freitag': { start: '10:00', end: '23:00' },
+                        'Samstag': { start: '09:00', end: '24:00' }
                     }
                 },
                 stadtbergen: {
                     permanentlyClosed: false,
                     ticketPrices: [
                         { duration: 120, price: 5.50, name: 'bis 2-Stunden-Karte' },
-						{ duration: 1200, price: 9.00, name: 'ab 2-Stunden-Karte' },
-                     
+				            		{ duration: 1200, price: 9.00, name: 'ab 2-Stunden-Karte' }, 
                     ],
                     extensionCost: 0,
                     openingHoursData: {
@@ -358,22 +356,23 @@
                 vabali: {
                     permanentlyClosed: true,
                     ticketPrices: [
-                        { duration: 120, price: 45.00, name: '2-Stunden-Karte' },
-                        { duration: 240, price: 55.00, name: '4-Stunden-Karte' },
-                        { duration: Infinity, price: 70.00, name: 'Tageskarte (ab 4,5 Std.)' }
+                        { duration: 120, price: 1.00, name: '2-Stunden-Karte' },
+                        { duration: 240, price: 2.00, name: '4-Stunden-Karte' },
+                        { duration: 360, price: 3.00, name: '6-Stunden-Karte' },
+                        { duration: Infinity, price: 4.00, name: 'Tageskarte (ab 6,5 Std.)' }
                     ],
-                    extensionCost: 4.50,
+                    extensionCost: 4.00,
                     openingHoursData: {
                         'Sonntag': { start: '09:00', end: '23:00' },
                         'Montag': { start: '09:00', end: '22:00' },
-                        'Dienstag': { start:'09:00', end: '22:00' },
+                        'Dienstag': { start: '09:00', end: '22:00' },
                         'Mittwoch': { start: '09:00', end: '22:00' },
                         'Donnerstag': { start: '09:00', end: '22:00' },
                         'Freitag': { start: '09:00', end: '22:00' },
                         'Samstag': { start: '09:00', end: '23:00' }
                     }
                 },
-              v1: {
+                v1: {
                     permanentlyClosed: true,
                     ticketPrices: [
                         { duration: 120, price: 45.00, name: '2-Stunden-Karte' },
@@ -391,7 +390,7 @@
                         'Samstag': { start: '09:00', end: '23:00' }
                     }
                 },
-              v2: {
+                v2: {
                     permanentlyClosed: true,
                     ticketPrices: [
                         { duration: 120, price: 45.00, name: '2-Stunden-Karte' },
@@ -409,7 +408,7 @@
                         'Samstag': { start: '09:00', end: '23:00' }
                     }
                 },
-              v3: {
+                v3: {
                     permanentlyClosed: true,
                     ticketPrices: [
                         { duration: 120, price: 45.00, name: '2-Stunden-Karte' },
@@ -435,7 +434,7 @@
             let currentCalculationDate = new Date();
             let clearMessageTimer = null;
 
-                        function updateAutoButtonUI() {
+            function updateAutoButtonUI() {
                 const now = getNow();
                 const isTargetToday = currentCalculationDate.toDateString() === now.toDateString();
 
@@ -467,8 +466,7 @@
                     autoTimeText.textContent = "Öffnung";
                 }
             }
-
-
+          
             function getNow() {
                 const now = new Date();
                 now.setSeconds(0, 0); 
@@ -771,11 +769,11 @@
                         if (requestedEntryTime.getTime() < openingTime.getTime()) {
                             entryTimeInput.value = openingHours.start;
                             requestedEntryTime = new Date(openingTime);
-                            adjustedMessage += 'Beginn auf Öffnungszeit angepasst<br>';
+                            adjustedMessage += 'Beginn auf Öffnungszeit angepasst';
                         } else if (requestedEntryTime.getTime() > closingTime.getTime()) {
                             entryTimeInput.value = openingHours.end;
                             requestedEntryTime = new Date(closingTime);
-                            adjustedMessage += 'Beginn auf Schließzeit angepasst<br>';
+                            adjustedMessage += 'Beginn auf Schließzeit angepasst';
                         }
                     } else {
                         requestedEntryTime.setHours(openingTime.getHours(), openingTime.getMinutes(), 0, 0);
@@ -805,7 +803,7 @@
                     recommendationText.textContent = result.bestOption.name;
 
                     let messages = [];
-                    if (startTimeShifted) messages.push('Beginn auf Öffnungszeit angepasst');
+                    if (startTimeShifted) messages.push('Beginnxx auf Öffnungszeit angepasst<br>');
                     if (maxDurationExceeded) messages.push(`Dauer angepasst<br>(max. ${formatDurationText(remainingMinutes)})`);
 
                     clearTimeout(clearMessageTimer);
@@ -913,11 +911,11 @@
                         if (inputTimeOnVisitDay.getTime() < openingTime.getTime()) {
                             entryTimeInput.value = entryDayHours.start;
                             effectiveEntryTime = openingTime;
-                            adjustedMessage += 'Beginn auf Öffnungszeit angepasst<br>';
+                            adjustedMessage += '<br>Beginn auf Öffnungszeit angepasst';
                         } else if (inputTimeOnVisitDay.getTime() > closingTime.getTime()) {
                             entryTimeInput.value = entryDayHours.end;
                             effectiveEntryTime = closingTime;
-                            adjustedMessage += 'Beginn auf Schließzeit angepasst<br>';
+                            adjustedMessage += 'Auf Schließzeit angepasst';
                         } else {
                             effectiveEntryTime = inputTimeOnVisitDay;
                         }
@@ -938,7 +936,7 @@
                         } else if (depDate.getTime() < openingTime.getTime()) {
                             departureTimeInput.value = entryDayHours.start;
                             effectiveDepartureTime = openingTime;
-                            adjustedMessage += 'Abreise auf Öffnungszeit angepasst<br>';
+                            adjustedMessage += 'Abreise auf Öffnungszeit angepasst';
                         }
                     }
                     
