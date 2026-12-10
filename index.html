@@ -540,7 +540,7 @@
                         const dateStr = formatDateShort(nextOpen.date);
                         nextOpeningHoursDisplay.innerHTML = `<div><span class="inline-block px-1.5 py-0.5 mr-1 bg-rose-600 text-white rounded font-bold text-[10px] uppercase">Ruhetag</span> Nächste Öffnung:</div><div class="truncate"><strong>${nextOpen.dayName}, ${dateStr}</strong> ab <strong>${nextOpen.hours.start} Uhr</strong></div>`;
                     } else {
-                        nextOpeningHoursDisplay.innerHTML = "Derzeit geschlossen";
+                        nextOpeningHoursDisplay.innerHTML = "nur zur Info";
                     }
                     return;
                 }
@@ -730,6 +730,23 @@
                         return;
                     }
 
+                    if (currentTherme.permanentlyClosed) {
+                        const [entryHour, entryMinute] = entryTimeValue.split(':').map(Number);
+                        effectiveEntryTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), entryHour, entryMinute, 0, 0);
+                        effectiveDepartureTime = new Date(effectiveEntryTime.getTime() + plannedDuration * 60 * 1000);
+                        departureTimeInput.value = `${String(effectiveDepartureTime.getHours()).padStart(2, '0')}:${String(effectiveDepartureTime.getMinutes()).padStart(2, '0')}`;
+                        handleInvalidInput("Derzeit geschlossen");
+                        const entryDay = new Date(effectiveEntryTime);
+                        entryDay.setHours(0, 0, 0, 0);
+                        const departureDay = new Date(effectiveDepartureTime);
+                        departureDay.setHours(0, 0, 0, 0);
+                        if (entryDay.getTime() !== departureDay.getTime()) {
+                            tomorrowLabel.classList.remove('hidden');
+                        }
+                        updateAutoButtonUI();
+                        return;
+                    }
+
                     let baseDate = new Date(now);
                     const todayHours = currentTherme.openingHoursData[days[baseDate.getDay()]];
 
@@ -832,6 +849,35 @@
                     displayOpeningHours(dayForCalculation);
 
                 } else {
+                    if (currentTherme.permanentlyClosed) {
+                        const [entryHour, entryMinute] = entryTimeValue.split(':').map(Number);
+                        effectiveEntryTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), entryHour, entryMinute, 0, 0);
+                        if (departureTimeValue) {
+                            const [departureHour, departureMinute] = departureTimeValue.split(':').map(Number);
+                            effectiveDepartureTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), departureHour, departureMinute, 0, 0);
+                            if (effectiveDepartureTime.getTime() <= effectiveEntryTime.getTime()) {
+                                effectiveDepartureTime.setDate(effectiveDepartureTime.getDate() + 1);
+                            }
+                            durationInMinutes = Math.max(0, (effectiveDepartureTime.getTime() - effectiveEntryTime.getTime()) / (1000 * 60));
+                            const dH = Math.floor(durationInMinutes / 60);
+                            const dM = Math.round(durationInMinutes % 60);
+                            durationHoursInput.value = String(dH).padStart(2, '0');
+                            durationMinutesInput.value = String(dM).padStart(2, '0');
+                        }
+                        handleInvalidInput("Derzeit geschlossen");
+                        if (effectiveEntryTime && effectiveDepartureTime) {
+                            const entryDay = new Date(effectiveEntryTime);
+                            entryDay.setHours(0, 0, 0, 0);
+                            const departureDay = new Date(effectiveDepartureTime);
+                            departureDay.setHours(0, 0, 0, 0);
+                            if (entryDay.getTime() !== departureDay.getTime()) {
+                                tomorrowLabel.classList.remove('hidden');
+                            }
+                        }
+                        updateAutoButtonUI();
+                        return;
+                    }
+
                     let targetDate = new Date(now);
                     const todayHours = currentTherme.openingHoursData[days[targetDate.getDay()]];
 
@@ -1042,7 +1088,15 @@
                 currentTherme = thermeData[thermeSelect.value];
 
                 const now = getNow();
-                let nextOpen = currentTherme.permanentlyClosed ? null : findNextOpenDate(now);
+
+                if (currentTherme.permanentlyClosed) {
+                    currentCalculationDate = now;
+                    displayOpeningHours(now);
+                    calculateAndDisplay();
+                    return;
+                }
+
+                let nextOpen = findNextOpenDate(now);
 
                 if (!nextOpen) {
                     nextOpen = {
@@ -1057,7 +1111,7 @@
                 const openingTimeDate = new Date(nextOpen.date.getFullYear(), nextOpen.date.getMonth(), nextOpen.date.getDate(), openHour, openMinute, 0, 0);
                 const closingTimeDate = getClosingTime(nextOpen.date, nextOpen.hours);
 
-                if (nextOpen.date.toDateString() === now.toDateString() && !currentTherme.permanentlyClosed) {
+                if (nextOpen.date.toDateString() === now.toDateString()) {
                     if (now.getTime() >= closingTimeDate.getTime()) {
                         const tomorrow = new Date(now);
                         tomorrow.setDate(now.getDate() + 1);
