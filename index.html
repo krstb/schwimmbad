@@ -1180,7 +1180,7 @@
                 modalTitle.textContent = thermeName;
                 const sortedDays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
-                let contentHtml = '<p class="text-xs font-bold tracking-wider text-slate-400 uppercase mb-1">Öffnungszeiten</p>';
+                let contentHtml = '<p class="text-xs font-bold tracking-wider text-slate-600 uppercase mb-1">Öffnungszeiten</p>';
                 contentHtml += '<table class="w-full text-left border-collapse text-sm mb-3">';
                 
                 sortedDays.forEach(day => {
@@ -1192,7 +1192,7 @@
                 });
                 
                 contentHtml += '</table>';
-                contentHtml += '<p class="text-xs font-bold tracking-wider text-slate-400 uppercase mb-1">Preise & Tarife</p>';
+                contentHtml += '<p class="text-xs font-bold tracking-wider text-slate-600 uppercase mb-1">Preise & Tarife</p>';
                 contentHtml += '<table class="w-full text-left border-collapse text-sm">';
                 data.ticketPrices.forEach(ticket => {
                     contentHtml += `<tr class="border-b border-slate-100"><td class="py-1 text-slate-600 font-medium">${ticket.name}</td><td class="py-1 text-right font-bold text-slate-800">${ticket.price.toFixed(2).replace('.', ',')} €</td></tr>`;
