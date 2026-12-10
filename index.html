@@ -88,7 +88,7 @@
 
             <!-- Öffnungszeiten-Box mit integriertem i-Button -->
             <div class="relative">
-                <div id="nextOpeningHoursDisplay" class="text-center text-xs p-2 pr-8 bg-sky-50 text-sky-900 border border-sky-100 rounded-xl font-medium w-full h-12 flex flex-col justify-center overflow-hidden transition-all shadow-sm"></div>
+                <div id="nextOpeningHoursDisplay" class="text-center text-xs p-2 pr-8 rounded-xl font-medium w-full h-12 flex flex-col justify-center overflow-hidden transition-all shadow-sm"></div>
                 <button type="button" id="infoButton" class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-lg bg-white/80 hover:bg-white text-sky-700 hover:text-sky-900 transition-colors shadow-sm border border-sky-100" title="Öffnungszeiten & Preise">
                     <span class="text-xs font-bold font-serif italic">i</span>
                 </button>
@@ -786,11 +786,13 @@
                         if (requestedEntryTime.getTime() < openingTime.getTime()) {
                             entryTimeInput.value = openingHours.start;
                             requestedEntryTime = new Date(openingTime);
+                            isEntryTimeAuto = true;
                             adjustedMessage += 'Beginn auf Öffnungszeit angepasst';
                         } else if (requestedEntryTime.getTime() > closingTime.getTime()) {
-                            entryTimeInput.value = openingHours.end;
-                            requestedEntryTime = new Date(closingTime);
-                            adjustedMessage += 'Beginn auf Schließzeit angepasst';
+                            entryTimeInput.value = openingHours.start;
+                            requestedEntryTime = new Date(openingTime);
+                            isEntryTimeAuto = true;
+                            adjustedMessage += 'Beginn auf Öffnungszeit angepasst';
                         }
                     } else {
                         requestedEntryTime.setHours(openingTime.getHours(), openingTime.getMinutes(), 0, 0);
@@ -957,11 +959,13 @@
                         if (inputTimeOnVisitDay.getTime() < openingTime.getTime()) {
                             entryTimeInput.value = entryDayHours.start;
                             effectiveEntryTime = openingTime;
+                            isEntryTimeAuto = true;
                             adjustedMessage += '<br>Beginn auf Öffnungszeit angepasst';
                         } else if (inputTimeOnVisitDay.getTime() > closingTime.getTime()) {
-                            entryTimeInput.value = entryDayHours.end;
-                            effectiveEntryTime = closingTime;
-                            adjustedMessage += 'Auf Schließzeit angepasst';
+                            entryTimeInput.value = entryDayHours.start;
+                            effectiveEntryTime = openingTime;
+                            isEntryTimeAuto = true;
+                            adjustedMessage += 'Beginn auf Öffnungszeit angepasst';
                         } else {
                             effectiveEntryTime = inputTimeOnVisitDay;
                         }
@@ -983,6 +987,8 @@
                             departureTimeInput.value = entryDayHours.start;
                             effectiveDepartureTime = openingTime;
                             adjustedMessage += 'Abreise auf Öffnungszeit angepasst';
+                        } else {
+                            effectiveDepartureTime = depDate;
                         }
                     }
                     
@@ -1244,10 +1250,40 @@
 
             function setLiveTimeToNow() {
                 const now = getNow();
-                entryTimeInput.value = getNowTimeFormatted();
-                currentCalculationDate = now;
                 isEntryTimeAuto = true;
                 lastInteractionType = 'time';
+
+                if (!currentTherme.permanentlyClosed) {
+                    const dayName = days[now.getDay()];
+                    const todayHours = currentTherme.openingHoursData[dayName];
+                    const isClosedToday = !todayHours || now.getTime() >= getClosingTime(now, todayHours).getTime();
+
+                    if (isClosedToday) {
+                        const tomorrow = new Date(now);
+                        tomorrow.setDate(now.getDate() + 1);
+                        const nextOpen = findNextOpenDate(tomorrow);
+                        if (nextOpen) {
+                            entryTimeInput.value = nextOpen.hours.start;
+                            currentCalculationDate = nextOpen.date;
+                            calculateAndDisplay();
+                            updateAutoButtonUI();
+                            return;
+                        }
+                    } else {
+                        const [openH, openM] = todayHours.start.split(':').map(Number);
+                        const openingTimeDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), openH, openM, 0, 0);
+                        if (now.getTime() < openingTimeDate.getTime()) {
+                            entryTimeInput.value = todayHours.start;
+                            currentCalculationDate = now;
+                            calculateAndDisplay();
+                            updateAutoButtonUI();
+                            return;
+                        }
+                    }
+                }
+
+                entryTimeInput.value = getNowTimeFormatted();
+                currentCalculationDate = now;
                 calculateAndDisplay();
                 updateAutoButtonUI();
             }
